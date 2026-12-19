@@ -211,8 +211,117 @@ function renderDevice(){
 }
 function drawAll(){
   if(!inventory||!usage)return;
+  if(usage.wifi?.enabled)wifiDraw(usage.wifi);
   renderGraphs();draw($('history'),historyRows,true);renderDevice();
 }
+let wifiBusy=false;
+function wifiDraw(data){
+  const canvas=$('wifi-plot'), w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h)return;
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=w*ratio;canvas.height=h*ratio;
+  const c=canvas.getContext('2d');c.scale(ratio,ratio);c.font='11px system-ui';
+  const client=data.status.client.startsWith('Listening'),radio=data.status.radio.startsWith('Listening');
+  canvas.onmousemove=null;
+  if(!client&&!radio){
+    c.fillStyle='#9aafc5';c.textAlign='center';c.fillText('No active event source',w/2,h/2);return;
+  }
+  const left=26, pitch=(w-left-3)/60, floor=h-23;
+  const peak=Math.max(2,...data.history.map(r=>Math.max(r[1],r[2])));
+  const max=Math.ceil(peak/2)*2, unit=(floor-12)/max;
+  for(const tick of [0,max/2,max]){
+    const y=floor-tick*unit;
+    c.fillStyle='#9aafc5';c.textAlign='right';c.fillText(String(tick),left-6,y+4);
+    c.strokeStyle='#293747';c.beginPath();c.moveTo(left,y);c.lineTo(w-3,y);c.stroke();
+  }
+  data.history.forEach((row,i)=>{
+    for(const k of [1,2]){
+      if(!row[k])continue;
+      c.fillStyle=k===1?'#54dfbe':'#ad9aff';
+      c.fillRect(left+i*pitch+(k-1)*pitch/2,floor-row[k]*unit,Math.max(1,pitch*.44),row[k]*unit);
+    }
+  });
+  c.fillStyle='#9aafc5';c.textAlign='left';c.fillText(Math.min(60,Math.max(0,data.history[59][0]-data.started))+'s observed',left,h-4);c.textAlign='right';c.fillText('Now',w-3,h-4);
+  canvas.onmousemove=e=>{
+    const pos=Math.floor((e.clientX-canvas.getBoundingClientRect().left-left)/pitch);
+    const row=data.history[pos];
+    if(row)canvas.title=clock(row[0])+' · '+(client?row[1]+' client events ':'')+(radio?row[2]+' radio frames':'');
+  };
+}
+function wifiRender(){
+  const data=usage?.wifi||{enabled:false}, btn=$('wifi-switch'),badge=$('wifi-badge');
+  $('wifi-data').hidden=!data.enabled;
+  btn.setAttribute('aria-pressed',String(data.enabled));
+  btn.textContent=data.enabled?'Stop Wi-Fi watch':'Start Wi-Fi watch';
+  badge.className='muted';
+  if(!data.enabled){
+    badge.textContent='Off';
+    $('wifi-warning').textContent='';
+    for(const id of ['wifi-counts','wifi-base','wifi-aps','wifi-sources','wifi-alerts','wifi-window'])clear(id);
+    $('wifi-info').textContent='Watch for deauthentication bursts and possible evil twins on your connected Wi-Fi.';
+    return;
+  }
+  const {baseline:base,connected:ap,totals:t,status:s}=data;
+  const client=s.client.startsWith('Listening'),radio=s.radio.startsWith('Listening');
+  const current=data.alerts.filter(a=>data.history[59][0]-a.time<60);
+  badge.textContent=(data.flags||current.length)?'Review activity':(!client&&!radio||!base||!s.cache.startsWith('Reading'))?'Limited coverage':'Monitoring';
+  badge.className=(badge.textContent==='Monitoring'?'teal':'gold');
+  $('wifi-info').textContent=(ap?ap.ssid+' · '+ap.bssid+' · '+ap.security+' · channel '+ap.channel:'No current association reported')+' · '+(usage.interface||'No interface');
+  $('wifi-base').textContent=base?(data.pinned?'Trusted list':'First connection this session')+' · '+base.ssid+' · '+(base.security||'Awaiting trusted AP'):'Waiting for a connected SSID';
+  const warn=$('wifi-warning');
+  warn.hidden=!data.flags&&!current.length;
+  const first=current[0];
+  warn.className=first?.severity==='high'?'high':'';
+  const text=first?first.title+' — '+first.detail+' ':'';
+  const next=text+(data.flags?data.flags+' access point(s) to verify. ':'')+'These signals alone cannot confirm an attack.';
+  if(warn.textContent!==next)warn.textContent=next;
+  const counts=clear('wifi-counts');
+  put(counts,'b','Client events  '+(client?fmt(t.client_deauth||0):'—'),'teal dot');
+  if(data.target)put(counts,'b','Radio frames  '+(radio?fmt(t.radio_deauth||0):'—'),'purple dot');
+  const n=(t.client_disassoc||0),m=(t.client_disconnect||0);
+  $('wifi-window').textContent='Session totals · '+(client?n+' client disassociations · '+m+' other disconnect events':'Client events unavailable')+
+    (radio?' · '+(t.radio_disassoc||0)+' radio disassociation frames':'');
+  wifiDraw(data);
+  const box=clear('wifi-aps');
+  if(data.access_points.length){
+    const body=makeTable(box,['BSSID','Security','Ch.','Signal']);
+    for(const a of data.access_points){
+      const row=put(body,'tr');
+      const col=cell(row,a.bssid,(a.active?'Connected · ':'')+a.label);
+      if(a.flag)col.className='gold';
+      cell(row,a.security);cell(row,a.channel||'—');cell(row,a.signal?a.signal+'%':'—');
+    }
+  }else put(box,'p','No matching cached access points.');
+  const sources=clear('wifi-sources');
+  label(sources,'Access point cache'+(data.poll?' · read '+clock(data.poll):''),s.cache);
+  label(sources,'Kali Wi-Fi events',s.client);
+  label(sources,'Optional radio'+(data.target?' · '+data.target:''),s.radio);
+  $('wifi-log-title').textContent='Session alerts ('+data.alerts.length+')';
+  const log=clear('wifi-alerts');
+  if(!data.alerts.length)put(log,'p','No alerts recorded this session. Check source availability above.');
+  data.alerts.forEach(a=>{
+    const article=put(log,'article');
+    put(article,'b',a.title,'gold');put(article,'small',new Date(a.time*1000).toLocaleString());
+    put(article,'p',a.detail);
+  });
+}
+$('wifi-switch').onclick=async()=>{
+  if(wifiBusy)return;
+  wifiBusy=true;
+  const btn=$('wifi-switch'), error=$('wifi-error');
+  btn.disabled=true;error.hidden=true;
+  try{
+    const action=usage?.wifi?.enabled?'stop':'start';
+    const res=await fetch('/api/wifi/'+action,{method:'POST',headers:{'X-Ghost-View':'1'}});
+    if(!res.ok)throw Error(res.status===400?'Select a Wi-Fi interface with -i.':'Request failed ('+res.status+').');
+    if(busy){
+      const pending=setInterval(()=>{if(!busy){clearInterval(pending);update(true)}},150);
+    }else await update(true);
+  }catch(err){
+    error.hidden=false;error.textContent=err.message;
+  }finally{btn.disabled=false;wifiBusy=false}
+};
+
 async function read(kind){
   const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),8000);
   let res;
@@ -230,7 +339,7 @@ async function update(force=false){
     inventory=next;usage=now;
     clear('initial');$('export').disabled=false;
     if(changed){stamp=Date.now();renderScan()}
-    renderGraphs();
+    renderGraphs();wifiRender();
     if(changed || (usage.device_status==='observing' && tab==='devices' && !$('table').matches(':focus-within')))renderTable();
     if(selected && changed){
       const i=devices().findIndex(d=>d.ip===selected[0]&&d.mac===selected[1]);

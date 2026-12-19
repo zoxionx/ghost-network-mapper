@@ -49,3 +49,25 @@ dialog{width:min(95vw,700px);max-height:90vh;overflow:auto;color:var(--fg);paddi
 dialog::backdrop{background:#000a}dialog h2{overflow-wrap:anywhere}#close{white-space:nowrap}
 @media(max-width:950px){.pair{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.bar{gap:10px}.metrics,.pair{gap:10px;margin-bottom:10px}section,dialog,.card{padding:14px}.heading{flex-wrap:wrap}.heading #group{width:100%}.toolbar.wrap,#query{width:100%}.title{margin:19px 0}.legend{gap:9px}.strip{gap:13px}.card strong{font-size:21px}.plot{height:174px}#connection{font-size:11px}.bar .actions{width:100%;justify-content:space-between}}
+#wifi-panel{margin-bottom:16px}
+#wifi-panel .heading{margin:0;align-items:center}
+#wifi-badge{display:inline-block;border-radius:12px;padding:2px 9px;background:#223145;margin-left:7px;letter-spacing:0;vertical-align:middle}
+#wifi-switch{border-color:#387b70;color:var(--teal)}
+#wifi-switch[aria-pressed=true]{color:var(--fg);border-color:var(--bd)}
+#wifi-panel .wifi-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px}
+#wifi-panel .scroll{margin:12px 0;max-height:186px}
+#wifi-panel .strip{align-items:flex-start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#wifi-panel .strip strong{font-size:13px;font-weight:550}
+#wifi-panel details{margin-top:16px}
+#wifi-panel summary{cursor:pointer;font-size:13px;color:#bbd6ec}
+#wifi-warning,#wifi-error{margin:14px 0 0;padding:12px;border:1px solid #695331;border-radius:8px;color:#ffda8f;background:#352b1f;overflow-wrap:anywhere}
+#wifi-warning.high{border-color:#774045;color:#ffc2c5;background:#381f27}
+#wifi-alerts{max-height:270px;overflow:auto}
+#wifi-alerts article{padding:12px 0;border-bottom:1px solid var(--bd)}
+#wifi-alerts b{font-size:13px}
+#wifi-alerts small{margin-left:10px}
+#wifi-counts{gap:12px;font-size:12px}
+#wifi-panel td{max-width:340px;padding:9px;font-size:12px}
+#wifi-panel #wifi-badge.gold{color:var(--gold)}
+#wifi-panel #wifi-badge.teal{color:var(--teal)}
+@media(max-width:950px){#wifi-panel .wifi-columns,#wifi-panel .strip{grid-template-columns:1fr;gap:10px}}

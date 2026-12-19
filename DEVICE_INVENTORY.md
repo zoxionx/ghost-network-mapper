@@ -52,3 +52,31 @@ Reports can include names, MACs and user-supplied labels. Keep reports, label fi
     python3 -m unittest discover -s tests -v
 
 The tests include synthetic device records, malformed reports, a local HTTP test and no LAN traffic.
+
+## Wi-Fi security
+
+From the project folder, run the following on a Linux laptop connected to your own Wi-Fi. Replace wlan0 with your managed Wi-Fi interface.
+
+    python3 device_dashboard.py -i wlan0 --wifi
+
+Open http://127.0.0.1:8765/. Without the flag, choose **Start Wi-Fi watch** on the dashboard. Stop clears the session history and reference network. Pause freezes the display while monitoring continues. No new Python packages are needed. The client listener uses iw and the access point comparison uses NetworkManager's nmcli. The two sources work independently. Missing commands, unavailable interfaces and listener failures appear in the panel. An Ethernet-only VM cannot provide its host's Wi-Fi events.
+
+### What counts as suspicious
+
+- The default listener counts deauthentication, disassociation and disconnect notifications for the selected interface. Three events of one kind in 30 seconds trigger a warning. A generic disconnect never counts as deauthentication. Locally requested disconnections are ignored when the driver labels them. This only covers events the driver exposes for this laptop.
+- Every eight seconds the dashboard reads NetworkManager's existing Wi-Fi cache without forcing a scan. It compares the exact first connected network name with other cached advertisements of that name. The first connected access point is a session reference, not a verified identity. Unknown access points merit review. Changes such as a protected network name appearing open receive a stronger warning. A stale cache, roaming, dual-band routers, and repeaters can produce benign warnings. A clone matching the same address and security may evade detection.
+- For stronger comparison, verify your access point radio MAC addresses in the router or controller first. Pass one --trusted-bssid option for each legitimate radio on that SSID. Do not use the phone MAC or router WAN address. The following addresses are examples.
+
+      python3 device_dashboard.py -i wlan0 --wifi --trusted-bssid 00:11:22:33:44:55 --trusted-bssid 00:11:22:33:44:66
+
+- When you change networks, stop and restart the watch. Restart the server with the appropriate trusted list if necessary. The graph shows up to one minute of activity. The session log keeps 60 alerts. The same burst category has a one-minute cooldown. Repeated identical access-point alerts are suppressed for ten minutes. The export includes Wi-Fi metadata, so keep it private.
+
+### Optional passive radio
+
+For wider deauthentication coverage use a separate, already configured monitor-mode adapter on the correct channel with existing TShark capture permission. Supply both --wifi-monitor and --watch-bssid for one authorized access point. The watch BSSID limits frame counts. It does not add a trusted identity for the SSID comparison.
+
+    python3 device_dashboard.py -i wlan0 --wifi --wifi-monitor mon0 --watch-bssid 00:11:22:33:44:55
+
+Ghost Network Mapper never enables monitor mode, switches channels or transmits test frames. TShark filters for deauthentication and disassociation management frames scoped to the selected BSSID. Only the frame subtype reaches the counter. The dashboard keeps neither packet files nor client address lists from that listener. Twelve frames of a single kind in 10 seconds trigger a radio alert. Driver events and radio frames remain separate because they may reflect the same incident. The thresholds are initial heuristics. Channel coverage, packet loss, legitimate maintenance and spoofing affect interpretation.
+
+For an unexpected open copy of a protected network, avoid entering credentials. Check your router's access point list and event logs. A warning alone cannot identify an attacker or confirm a compromise.

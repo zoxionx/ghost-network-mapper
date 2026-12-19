@@ -15,6 +15,25 @@
 <div id="notice" role="status" hidden></div>
 <div id="initial"><!--initial--></div>
 <div class="metrics" id="metrics"></div>
+<section id="wifi-panel">
+<div class="heading wrap">
+<div><h2>Wi-Fi security <span id="wifi-badge" class="muted">Off</span></h2>
+<p id="wifi-info">Watch for deauthentication bursts and possible evil twins on your connected Wi-Fi.</p></div>
+<button id="wifi-switch" aria-pressed="false">Start Wi-Fi watch</button></div>
+<div id="wifi-error" class="gold" role="status" hidden></div>
+<div id="wifi-data" hidden>
+<div id="wifi-warning" role="status" hidden></div>
+<div class="wifi-columns">
+<div><h3>Deauthentication activity</h3><div id="wifi-counts" class="legend"></div>
+<div class="plot short"><canvas id="wifi-plot" role="img" aria-label="Deauthentication counts in the last minute"></canvas></div>
+<p id="wifi-window"></p></div>
+<div><h3>Access points with this network name</h3>
+<p id="wifi-base"></p><div class="scroll" id="wifi-aps"></div>
+<p>Mesh nodes and extenders can share a name. Verify unfamiliar addresses against your router.</p></div>
+</div>
+<div id="wifi-sources" class="strip"></div>
+<details id="wifi-log"><summary id="wifi-log-title">Alert history</summary><div id="wifi-alerts"></div></details>
+</div></section>
 <div class="pair">
 <section class="chartbox"><div class="heading"><div><h2>Network usage</h2><p id="iface">Local interface</p></div>
 <div id="ranges" class="segments"><button data-seconds="60" class="active">1 min</button><button data-seconds="300">5 min</button></div></div>

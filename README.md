@@ -10,6 +10,10 @@ A cybersecurity tool that scans local networks using Nmap to discover active dev
 
 Run `python3 device_dashboard.py` and open http://127.0.0.1:8765/. View current Linux interface usage, scan history, device details and reported open ports. The [dashboard guide](DEVICE_INVENTORY.md) covers optional per-device accounting, labels and visibility limits.
 
+### Wi-Fi security
+
+Select **Start Wi-Fi watch** in the dashboard or launch with `python3 device_dashboard.py -i wlan0 --wifi`. Review deauthentication bursts, unexpected access points and security changes. See [coverage and trusted router settings](DEVICE_INVENTORY.md#wi-fi-security).
+
 ## 📸 Screenshots
 
 ### Banner
