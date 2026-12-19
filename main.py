@@ -23,6 +23,7 @@ from scanner.network_scan import discover_hosts
 from scanner.port_scan import scan_ports, detect_os
 from visualizer.graph import visualize_network
 from utils.logger import setup_logger
+from utils.device_identity import enrich
 
 logger = setup_logger()
 
@@ -132,6 +133,16 @@ def print_host_summary(host):
     if host.get("vendor"):
         print(f"  {D}│{R}  {D}├─{R} {M}vendor{R}    → {host['vendor']}")
 
+    identity = host.get("identity") or enrich(host)
+    for field in ("manufacturer", "model"):
+        source = identity[field + "_source"]
+        detail = "" if source == "unknown" else f" ({source})"
+        print(f"  {D}│{R}  {D}├─{R} {M}{field:<12}{R} → {identity[field]}{detail}")
+    if identity["name"] != host.get("hostname") and identity["name"] != "Unknown":
+        print(f"  {D}│{R}  {D}├─{R} {M}label{R}     → {identity['name']}")
+    if identity["mac_type"] == "local/private":
+        print(f"  {D}│{R}  {D}├─{R} Local MAC address. Vendor attribution is uncertain.")
+
     os_info = host.get("os", {})
     if os_info.get("os_name") and os_info["os_name"] != "Unknown":
         print(f"  {D}│{R}  {D}├─{R} {M}os{R}        → {os_info['os_name']} {D}({os_info.get('os_accuracy', 0)}%){R}")
@@ -171,7 +182,6 @@ def main():
 
     if not hosts:
         logger.warning("No active hosts found on the network.")
-        sys.exit(0)
 
     # Phase 2: Port Scanning (optional)
     if args.ports:
@@ -213,6 +223,7 @@ def main():
     print(f"  {D}└──────────────────────────────────────────────┘{R}")
 
     for host in hosts:
+        enrich(host)
         print_host_summary(host)
 
     print(f"\n  {G}{'▓' * 50}{R}")
@@ -235,7 +246,7 @@ def main():
     logger.info(f"Scan complete. Report: {report_path}")
 
     # Phase 4: Visualization (optional)
-    if args.visualize:
+    if args.visualize and hosts:
         logger.info("Phase 4: Generating Network Topology Graph")
         try:
             graph_path = visualize_network(hosts)

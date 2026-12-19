@@ -11,3 +11,6 @@ build/
 .env
 .venv
 venv/
+
+# Private device inventory and scan results
+/reports/scan_report_*.json
