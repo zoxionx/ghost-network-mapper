@@ -147,7 +147,7 @@ def print_host_summary(host):
     if os_info.get("os_name") and os_info["os_name"] != "Unknown":
         print(f"  {D}│{R}  {D}├─{R} {M}os{R}        → {os_info['os_name']} {D}({os_info.get('os_accuracy', 0)}%){R}")
 
-    ports = host.get("ports", [])
+    ports = [p for p in host.get("ports", []) if str(p.get("state", "")).lower() == "open"]
     if ports:
         print(f"  {D}│{R}  {D}└─{R} {Y}⚡ open ports [{len(ports)}]{R}")
         for p in ports:
@@ -189,9 +189,11 @@ def main():
         for host in hosts:
             try:
                 host["ports"] = scan_ports(host["ip"], args.port_range)
+                host["port_check"] = "completed"
             except Exception as e:
                 logger.warning(f"Port scan failed for {host['ip']}: {e}")
                 host["ports"] = []
+                host["port_check"] = "failed"
 
     # Phase 3: OS Detection (optional)
     if args.detect_os:

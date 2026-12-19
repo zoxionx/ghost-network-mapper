@@ -6,6 +6,10 @@ A cybersecurity tool that scans local networks using Nmap to discover active dev
 
 ---
 
+## Local dashboard
+
+Run `python3 device_dashboard.py` and open http://127.0.0.1:8765/. View current Linux interface usage, scan history, device details and reported open ports. The [dashboard guide](DEVICE_INVENTORY.md) covers optional per-device accounting, labels and visibility limits.
+
 ## 📸 Screenshots
 
 ### Banner

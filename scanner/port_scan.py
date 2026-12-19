@@ -45,11 +45,13 @@ def scan_ports(host_ip, port_range="1-1024"):
                 port_info = scanner[host_ip][proto][port]
                 open_ports.append({
                     "port": port,
+                    "protocol": proto,
                     "state": port_info["state"],
                     "service": port_info["name"]
                 })
 
-    logger.info(f"Found {len(open_ports)} open port(s) on {host_ip}.")
+    count = sum(row["state"] == "open" for row in open_ports)
+    logger.info(f"Found {count} open port(s) on {host_ip}.")
     return open_ports
 
 

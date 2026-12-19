@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghost Network Mapper · Overview</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="bar">
+<div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Ghost Network Mapper</div>
+<div class="actions"><span id="connection" role="status">Connecting</span><button id="export" disabled>Export JSON ↓</button></div>
+</div></header>
+<main>
+<div class="title"><div><h1>Network overview</h1><div id="scaninfo">Reading local reports…</div></div>
+<div class="toolbar"><button id="pause">Pause</button><button id="refresh">Refresh</button></div></div>
+<div id="notice" role="status" hidden></div>
+<div id="initial"><!--initial--></div>
+<div class="metrics" id="metrics"></div>
+<div class="pair">
+<section class="chartbox"><div class="heading"><div><h2>Network usage</h2><p id="iface">Local interface</p></div>
+<div id="ranges" class="segments"><button data-seconds="60" class="active">1 min</button><button data-seconds="300">5 min</button></div></div>
+<div id="rate" class="legend"></div>
+<div class="plot"><canvas id="traffic" aria-label="Receive and transmit rates over time" role="img"></canvas></div>
+<div id="sample" class="caption"></div><div id="totals" class="strip"></div></section>
+<section><div class="heading"><div><h2>Open services</h2><p id="portnote">From the latest report</p></div><button class="link" id="portlist">All ports →</button></div><div id="services"></div></section>
+</div>
+<div class="pair halves">
+<section><div class="heading"><div><h2>Scan history</h2><p>Addresses found in recent scans of this network</p></div></div><div class="plot short"><canvas id="history" aria-label="Device counts in recent reports" role="img"></canvas></div><div class="caption" id="historynote"></div></section>
+<section><div class="heading"><div><h2 id="breakdown">Device breakdown</h2><p id="breaknote">Reported operating system families</p></div><select id="group" aria-label="Breakdown"><option value="family">OS family</option><option value="manufacturer">Manufacturer</option><option value="adapter_vendor">Adapter vendor</option><option value="usage">Device usage</option></select></div><div id="groups"></div></section>
+</div>
+<section id="inventory">
+<div class="heading wrap"><div class="segments large" id="tabs"><button data-tab="devices" class="active">Devices</button><button data-tab="ports">Open ports</button></div>
+<div class="toolbar wrap"><input id="query" type="search" placeholder="Search name, IP, MAC, service…" aria-label="Search inventory"><select id="sort" aria-label="Sort inventory"><option value="ip">IP address</option><option value="ports">Most open ports</option><option value="usage">Most traffic</option><option value="name">Name</option></select></div></div>
+<div id="summary"></div><div id="table" class="scroll"></div><div class="heading pages"><span id="pageinfo"></span><div class="toolbar"><button id="prev">← Previous</button><button id="next">Next →</button></div></div>
+</section>
+<footer id="coverage"></footer>
+</main>
+<dialog id="detail"><div class="heading"><h2 id="device-title"></h2><button id="close">Close ×</button></div><div id="device-body"></div></dialog>
+</body></html>
